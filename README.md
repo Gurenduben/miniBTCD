@@ -1,6 +1,46 @@
 # miniBTCD
 
-**miniBTCD** is a Golang-based Bitcoin solo node or mock node designed for simulation purposes. It can process mainnet transactions but lacks the P2P network peering feature. This project is ideal for those looking to understand Bitcoin transactions and node operations in a simplified, controlled environment.
+miniBTCD is an experimental Bitcoin simulator written in Go, with a Python regtest frontend. The Go simulator uses its own chain and does not peer with Bitcoin nodes. The Python frontend can use Bitcoin Core RPC or an ElectrumX-compatible server; it is **not a complete standalone Python node or a full port of the Go simulator**.
+
+**For development and experimentation only. Do not use real funds.** The Python network commands are intended for regtest, and ElectrumX responses are not independently validated.
+
+## Python regtest frontend
+
+Requires Python 3.9+ and a separately running backend; Redis is not needed. Run commands from the repository root.
+
+### ElectrumX
+
+Connect to an explicitly configured ElectrumX-compatible server backed by a regtest chain. The server must advertise the regtest genesis hash. For example, with a local unencrypted server on port 50001:
+
+```sh
+python3 -m minibtcd electrum --host 127.0.0.1 --port 50001 --no-tls server-info
+python3 -m minibtcd electrum --host 127.0.0.1 --port 50001 --no-tls tip
+python3 -m minibtcd electrum --host 127.0.0.1 --port 50001 --no-tls balance SCRIPT_HASH
+```
+
+TLS certificate verification is enabled by default; omit `--no-tls` for TLS and use the server's TLS port. Use `--no-tls` only on a trusted network. Electrum commands also support script hashes, transaction history, UTXOs, transaction and block-header lookup, and broadcasting pre-signed transactions. Script hashes are reversed SHA-256 hashes of scriptPubKeys, not addresses; balances are in satoshis. The server can observe queries and may provide inaccurate data; the genesis check does not protect against a dishonest server. Electrum mode does not create wallets, sign transactions, or mine.
+
+### Bitcoin Core and native peer probe
+
+The Core-backed commands require a local Bitcoin Core regtest node and its RPC cookie. They provide wallet, transaction, block, mining, and peer-management operations. For example, with Core running using its default regtest data directory:
+
+```sh
+python3 -m minibtcd create-wallet
+python3 -m minibtcd mine 101
+python3 -m minibtcd balance
+```
+
+The separate `python3 -m minibtcd probe-peer 127.0.0.1 --port 18444` command performs a native regtest P2P handshake and then disconnects. It does not synchronize or validate a chain, relay transactions, or serve peers.
+
+See [PYTHON.md](PYTHON.md) for backend setup, all commands, and limitations. Run the Python tests with:
+
+```sh
+python3 -m unittest discover -s tests -v
+```
+
+## Go simulator
+
+The following sections describe the original Go implementation, which is separate from the Python frontend and Bitcoin regtest. Its chain and seed-phrase wallets are not migrated to the Python frontend.
 
 ## Features
 
@@ -32,7 +72,7 @@ Ensure you have Golang installed on your machine. You can download it from [here
 Clone the repository:
 
 ```sh
-git clone https://github.com/Thankgod20/miniBTCD.git
+git clone https://github.com/Gurenduben/miniBTCD.git
 cd miniBTCD
 ```
 
@@ -88,7 +128,7 @@ To add Selected Address to `addresses.json` go to the Add directory and run
 go run main.go
 ```
 
-Starting The blockchain for the first time, the miner-address is same as the first genesis address to recieve the first 1000 BTC
+When the simulator initializes a new chain, the supplied miner address receives a simulated genesis allocation of 1,000 BTC. These are not real bitcoins.
 
 ### How the Server Works
 
@@ -155,10 +195,10 @@ Ensure that the server is running before you start the client. Refer to the [Run
 
 ### Running the Client
 
-Navigate to the `client` folder and run the client:
+Navigate to the `Client` folder and run the client:
 
 ```sh
-cd client
+cd Client
 go run main.go [OPTIONS]
 ```
 
@@ -274,16 +314,9 @@ Contributions are welcome! Please fork the repository and submit a pull request 
 
 ## License
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+No license file is currently included in this repository.
 
 ## Contact
 
 For any inquiries or issues, please open an issue on the repository or contact me directly.
 
----
-
-Feel free to adjust any details to better suit your preferences or additional information you might want to include.
-
-## Python regtest frontend
-
-A Python command-line frontend using Bitcoin Core for regtest P2P, wallets, mining and validation is available. See [PYTHON.md](PYTHON.md) for setup, usage, and differences from the Go simulator. It is not a standalone Python port.

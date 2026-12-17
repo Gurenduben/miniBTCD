@@ -1,6 +1,6 @@
 # Python regtest frontend
 
-This is a **new Python frontend**, not a complete line-by-line port of the Go node. It delegates the blockchain, mempool, wallets, transaction signing, mining, RPC service and P2P networking to a separately installed Bitcoin Core node. Core validates and relays blocks and transactions. The Python process does not implement the Bitcoin P2P protocol or expose the old Go RPC API. The existing Go code and its simulated chain are unchanged; their data and seed-phrase wallets are not migrated or compatible.
+This is a **new Python frontend**, not a complete line-by-line port of the Go node. It delegates the blockchain, mempool, wallets, transaction signing, mining, RPC service and P2P networking to a separately installed Bitcoin Core node. Core validates and relays blocks and transactions. The Python process provides only an experimental P2P handshake probe; it does not implement a full P2P node or expose the old Go RPC API. The existing Go code and its simulated chain are unchanged; their data and seed-phrase wallets are not migrated or compatible.
 
 This interface only works with a **local regtest** Core node, and checks the chain before every operation. It is for development, not real funds. It uses Core's cookie authentication and Python 3.9+ standard library. Redis is not needed for the Python frontend.
 
@@ -32,7 +32,7 @@ Test with `python3 -m unittest discover -s tests -v`. Tests mock RPC and do not 
 
 ## Native Python P2P progress
 
-`python3 -m minibtcd probe-peer 127.0.0.1 --port 18444` performs a regtest Bitcoin P2P version/verack handshake directly in Python, without Core RPC. It disconnects after the handshake. It does **not** sync blocks, validate transactions or consensus, serve peers, or relay transactions. The rest of the CLI still requires Core. The standalone conversion remains incomplete; never use this experimental implementation for real funds or mainnet.
+`python3 -m minibtcd probe-peer 127.0.0.1 --port 18444` performs a regtest Bitcoin P2P version/verack handshake directly in Python, without Core RPC. It disconnects after the handshake. It does **not** sync blocks, validate transactions or consensus, serve peers, or relay transactions. Core-backed commands still require Core; Electrum commands use a separate ElectrumX server. The standalone conversion remains incomplete; never use this experimental implementation for real funds or mainnet.
 
 ## ElectrumX alternative
 
