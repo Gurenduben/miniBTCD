@@ -283,3 +283,7 @@ For any inquiries or issues, please open an issue on the repository or contact m
 ---
 
 Feel free to adjust any details to better suit your preferences or additional information you might want to include.
+
+## Python regtest frontend
+
+A Python command-line frontend using Bitcoin Core for regtest P2P, wallets, mining and validation is available. See [PYTHON.md](PYTHON.md) for setup, usage, and differences from the Go simulator. It is not a standalone Python port.
