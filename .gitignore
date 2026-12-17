@@ -1,3 +1,6 @@
 prompt.txt
 caddyfile.txt
 dump.rdb
+# Python bytecode
+__pycache__/
+*.py[cod]
